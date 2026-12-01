@@ -11,6 +11,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any
 
+from shared_intelligence import Intent, SharedContext
 from orchestration_models import AgentRole, OrchestrationPlan, TaskBrief
 
 
@@ -25,7 +26,8 @@ class ScreenplayOrchestrator:
         deliverable: str = "decision-ready screenplay development package",
         deadline: str | None = None,
         requires_research: bool = False,
-        requires_technical_work: bool = True,\n        requires_audience_validation: bool = False,
+        requires_technical_work: bool = True,
+        requires_audience_validation: bool = False,
     ) -> OrchestrationPlan:
         if not request or not request.strip():
             raise ValueError("request must contain a non-empty objective")
@@ -107,7 +109,9 @@ class ScreenplayOrchestrator:
                 )
             )
 
-        writer_dependencies = ["analysis"]\n        if requires_audience_validation:\n            writer_dependencies.append("audience_architecture")
+        writer_dependencies = ["analysis"]
+        if requires_audience_validation:
+            writer_dependencies.append("audience_architecture")
         if requires_technical_work:
             writer_dependencies.append("technical")
         tasks.append(
@@ -124,7 +128,9 @@ class ScreenplayOrchestrator:
             )
         )
 
-        review_dependencies = ["analysis", "writing"]\n        if requires_audience_validation:\n            review_dependencies.append("audience_architecture")
+        review_dependencies = ["analysis", "writing"]
+        if requires_audience_validation:
+            review_dependencies.append("audience_architecture")
         if requires_technical_work:
             review_dependencies.append("technical")
         if requires_research:
@@ -166,7 +172,8 @@ class ScreenplayOrchestrator:
             constraints=[
                 "Label material claims as Verified, Inferred, Assumed, or Opinion.",
                 "Every specialist handoff must state confidence, unresolved questions, and risks.",
-                "High-stakes subject matter requires qualified human review.",\n                "Audience signals inform development and financing decisions; they do not guarantee demand or recoupment.",
+                "High-stakes subject matter requires qualified human review.",
+                "Audience signals inform development and financing decisions; they do not guarantee demand or recoupment.",
             ],
             success_criteria=[
                 "Every workstream has a clear owner and artifact.",
@@ -178,6 +185,17 @@ class ScreenplayOrchestrator:
         )
         plan.validate_dependencies()
         return plan
+
+    @staticmethod
+    def shared_context(plan: OrchestrationPlan, project_id: str, human_reviewers: set[str]) -> SharedContext:
+        """Create a shared workspace for planned tasks and human reviewers."""
+        participants = {task.task_id for task in plan.tasks}
+        if participants & human_reviewers:
+            raise ValueError("human reviewer IDs must differ from task IDs")
+        return SharedContext(
+            Intent(project_id, plan.objective, tuple(plan.constraints), tuple(plan.success_criteria)),
+            participants | human_reviewers, human_reviewers,
+        )
 
     @staticmethod
     def to_dict(plan: OrchestrationPlan) -> dict[str, Any]:
@@ -209,4 +227,5 @@ class ScreenplayOrchestrator:
         lines.extend(f"- {item}" for item in plan.constraints)
         lines.extend(["", "## Success Criteria"])
         lines.extend(f"- {item}" for item in plan.success_criteria)
-        return "\n".join(lines)
+        return "
+".join(lines)
