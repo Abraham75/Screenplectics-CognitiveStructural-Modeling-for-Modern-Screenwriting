@@ -11,6 +11,12 @@ Screenplectics treats screenplay development as both a creative process and a st
 
 The orchestration layer does **not** pretend that one model should perform every task. Instead, it creates an auditable task graph that routes work according to comparative advantage: research to a Researcher, structured reasoning to an Analyst, prose to a Writer, implementation to a Technical Specialist, adversarial review to a Critic, and reconciliation to a Final Synthesizer.
 
+## Shared intelligence direction
+
+Screenplectics aims to scale collective human–AI reasoning rather than simply increase agent count. The shared intelligence core is an in-memory reference implementation: common intent, typed evidence/hypotheses/proposals/critiques, linked contributions, project membership checks and human-approved decisions. It does not execute agents, authenticate users, persist data or provide network transport.
+
+Use `ScreenplayOrchestrator.shared_context(plan, project_id, human_reviewers)` to initialize a workspace. Task IDs identify planned contributors; authenticated adapters must enforce identity before production use. See [architecture and evaluation gates](docs/SHARED_INTELLIGENCE.md).
+
 ## Architecture
 
 ```text
