@@ -227,5 +227,4 @@ class ScreenplayOrchestrator:
         lines.extend(f"- {item}" for item in plan.constraints)
         lines.extend(["", "## Success Criteria"])
         lines.extend(f"- {item}" for item in plan.success_criteria)
-        return "
-".join(lines)
+        return "\n".join(lines)
